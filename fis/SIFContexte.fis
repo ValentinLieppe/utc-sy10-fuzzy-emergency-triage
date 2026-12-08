@@ -1,0 +1,57 @@
+[System]
+Name='SIFContexte'
+Type='sugeno'
+Version=2.0
+NumInputs=2
+NumOutputs=1
+NumRules=16
+AndMethod='prod'
+OrMethod='probor'
+ImpMethod='prod'
+AggMethod='sum'
+DefuzzMethod='wtaver'
+
+[Input1]
+Name='PossibInter'
+Range=[0 1]
+NumMFs=4
+MF1='IP':'trapmf',[-0.3 -0.03333 0.03333 0.3]
+MF2='IM':'trapmf',[0.03333 0.3 0.3667 0.6333]
+MF3='IE':'trapmf',[0.3667 0.6333 0.7 0.9667]
+MF4='IF':'trapmf',[0.7 0.9667 1.033 1.3]
+
+[Input2]
+Name='CircPerso'
+Range=[0 1]
+NumMFs=4
+MF1='CN':'trapmf',[-0.3 -0.03333 0.03333 0.3]
+MF2='Cm':'trapmf',[0.03333 0.3 0.3667 0.6333]
+MF3='CM':'trapmf',[0.3667 0.6333 0.7 0.9667]
+MF4='CI':'trapmf',[0.7 0.9667 1.033 1.3]
+
+[Output1]
+Name='Contexte'
+Range=[0 1]
+NumMFs=4
+MF1='CD':'constant',[0]
+MF2='CpP':'constant',[0.333333333333333]
+MF3='CP':'constant',[0.666666666666667]
+MF4='CTP':'constant',[1]
+
+[Rules]
+1 1, 1 (1) : 1
+2 1, 1 (1) : 1
+3 1, 2 (1) : 1
+4 1, 3 (1) : 1
+1 2, 1 (1) : 1
+2 2, 2 (1) : 1
+3 2, 3 (1) : 1
+4 2, 4 (1) : 1
+1 3, 2 (1) : 1
+2 3, 2 (1) : 1
+3 3, 3 (1) : 1
+4 3, 4 (1) : 1
+1 4, 2 (1) : 1
+2 4, 3 (1) : 1
+3 4, 4 (1) : 1
+4 4, 4 (1) : 1

@@ -1,0 +1,58 @@
+[System]
+Name='SIFTroisOuPlusOrganes'
+Type='sugeno'
+Version=2.0
+NumInputs=2
+NumOutputs=1
+NumRules=15
+AndMethod='prod'
+OrMethod='probor'
+ImpMethod='prod'
+AggMethod='sum'
+DefuzzMethod='wtaver'
+
+[Input1]
+Name='niveau'
+Range=[0 10]
+NumMFs=5
+MF1='Benin':'trapmf',[0 0 0 2]
+MF2='Moyenne':'trapmf',[2 5 5 8]
+MF3='Extreme':'trapmf',[8 10 10 10]
+MF4='Supportable':'trapmf',[0 2 2 5]
+MF5='Importante':'trapmf',[5 8 8 10]
+
+[Input2]
+Name='duree'
+Range=[0 300]
+NumMFs=3
+MF1='Breve':'trapmf',[0 0 0 60]
+MF2='Moyenne':'trapmf',[0 60 120 210]
+MF3='Importante':'trapmf',[120 210 300 300]
+
+[Output1]
+Name='gravite'
+Range=[0 1]
+NumMFs=6
+MF1='GN':'constant',[0]
+MF2='GTf':'constant',[0.2]
+MF3='Gf':'constant',[0.4]
+MF4='GM':'constant',[0.6]
+MF5='GF':'constant',[0.8]
+MF6='GTF':'constant',[1]
+
+[Rules]
+1 1, 1 (1) : 1
+1 2, 1 (1) : 1
+1 3, 2 (1) : 1
+4 1, 2 (1) : 1
+4 2, 3 (1) : 1
+4 3, 4 (1) : 1
+2 1, 3 (1) : 1
+2 2, 4 (1) : 1
+2 3, 5 (1) : 1
+5 1, 5 (1) : 1
+5 2, 5 (1) : 1
+5 3, 6 (1) : 1
+3 1, 6 (1) : 1
+3 2, 6 (1) : 1
+3 3, 6 (1) : 1

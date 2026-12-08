@@ -1,0 +1,2000 @@
+\documentclass[12pt, openany]{report}
+\usepackage[french]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[a4paper,left=2cm,right=2cm,top=2cm,bottom=2cm]{geometry}
+\usepackage{libertine}
+\usepackage[pdftex]{graphicx}
+\graphicspath{{figures/}}
+\usepackage{float}
+\usepackage[bottom]{footmisc}
+\usepackage{caption}
+\usepackage{amsmath}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{background}
+\usepackage{blindtext}
+\usepackage{amsfonts}
+\usepackage{fancyhdr}
+\usepackage{wrapfig}
+\usepackage{mwe}
+\usepackage{tikz}
+\usetikzlibrary{fadings,patterns}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\usepackage{breakurl}
+\usepackage{xurl}
+
+
+\setlength{\skip\footins}{1.2em} % Ajuste 1.5em à la taille d'espace souhaitée
+\setlength{\parindent}{0cm}
+\setlength{\parskip}{1ex plus 0.5ex minus 0.2ex}
+\newcommand{\hsp}{\hspace{20pt}}
+\newcommand{\HRule}{\rule{\linewidth}{0.5mm}}
+\renewcommand{\textit}[1]{{\rmfamily\itshape#1}}
+\backgroundsetup{
+scale=1,
+angle=0,
+opacity=1,
+contents={\begin{tikzpicture}[remember picture,overlay]
+    \path [left color=red, middle color=blue, right color=blue] 
+    (current page.south west) rectangle (current page.north east);
+    \end{tikzpicture}}
+}
+
+\begin{document}
+\pagenumbering{gobble}
+\fontfamily{fvs}
+ \color{white}
+ \begin{figure}[h]
+        \raggedleft
+        \begin{minipage}{.5\textwidth}
+        \fontfamily{fvs}
+            \begin{flushright}
+            {\Large \color{white} 
+            Valentin LIEPPE\\
+            Mathilde CHABERTY\\
+            TC03\\[1.5cm]
+            }
+            \end{flushright}
+        \end{minipage}
+    \end{figure}
+ 
+
+\begin{centering}
+
+     \HRule \\[0.4cm]
+    { \Huge Rapport - SY10\\[0.4cm] }
+    { \Huge \bfseries Gestion de la priorité dans un service d'urgence\\[0.2cm] }
+
+    \HRule \\[1.5cm]
+
+\includegraphics[scale=0.09]{docteur.png}
+    \\[2cm]
+\end{centering}
+\vfill
+\begin{figure}[h]
+        \centering
+        \begin{minipage}{.5\textwidth}
+        \fontfamily{fvs}\selectfont
+        {\color{white} \bfseries Responsables :\\[0.2cm]}
+            {\large \color{white}
+        Dimitri DESCHAMPS\\ \vspace{0.3em} Zyed ZALILA}
+        \end{minipage}%
+        \begin{minipage}{.5\textwidth}
+            \begin{flushright}
+            \includegraphics[height=1.5cm]{UTC_logo.png}
+            \end{flushright}
+        \end{minipage}
+\end{figure}
+\color{black}
+\newpage
+\NoBgThispage
+\clearpage
+
+\thispagestyle{empty}
+\mbox{}
+\NoBgThispage
+\clearpage
+\newpage
+
+\NoBgThispage
+\clearpage
+
+\chapter*{Remerciements}
+
+Nous souhaitons remercier M. Zyed ZALILA pour nous avoir introduit à la logique continue, ainsi que pour ses conseils et son implication dans l’avancement du projet tout au long du semestre.
+
+Nous remercions également M. Dimitri DESCHAMPS pour son aide dans la mise en œuvre de ce projet, en particulier dans le codage et la conception des systèmes flous.
+
+\NoBgThispage
+    
+\tableofcontents \NoBgThispage
+
+\newpage
+\thispagestyle{empty}
+\mbox{}
+\newpage
+
+\chapter*{Introduction} \NoBgThispage
+\addcontentsline{toc}{chapter}{Introduction}
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+Le triage des blessés a toujours représenté un véritable défi. Lors de la Grande Guerre par exemple, certains hôpitaux recevaient entre 1 500 et 2 000 blessés par jour.
+
+Des méthodes de triage, plus ou moins efficaces, ont dû être mises en place. Les équipes médicales étaient confrontées à un dilemme : qui soigner en premier ? 
+Le blessé grave, dont la prise en charge serait longue, plusieurs patients moins gravement atteints ou encore le blessé initialement léger qui attend depuis plusieurs jours pour laisser place aux blessés graves et dont l'état ne fait que s'aggraver ? 
+
+Autant de questions qui obligent les équipes médicales à réfléchir intensément - détournant leur mission principale de soigner - ou les amènent à faire des choix drastiques, tels que la prise en charge selon l'ordre d'arrivée, mettant ainsi en péril la vie des patients.
+
+\vspace{5mm}
+
+Ce problème persiste aujourd'hui : en 2022, le temps d'attente moyen aux urgences était de 4h23. Ce chiffre élevé témoigne du nombre important de patients utilisant ces services et du manque de personnel. Pour gérer un tel flux de patients quand les ressources manques, une gestion irréprochable est primordiale.
+
+\vspace{5mm}
+
+En outre, cette problématique a déjà été abordée à l'UTC. Le projet Victeams, mené par le laboratoire Heudyasic, en est une illustration : dans un environnement virtuel avec un flux élevé de patients, ce programme forme le personnel de santé à gérer leurs émotions pour s'occuper efficacement des patients et déterminer l'ordre de leur prise en charge.
+
+\vspace{5mm}
+
+Cependant, doit-on vraiment transformer le personnel de santé en de véritables machines insensibles de classement, alors que leur mission première est d'apporter les soins adéquats aux blessés ?
+
+Avec un programme gérant la priorité des patients, le temps d'attente serait réduit : les niveaux de priorité seraient instantanément déterminés, sans attendre une décision humaine. Le personnel serait plus efficace, n'ayant plus à se soucier de l'ordre de passage. On pourrait même imaginer fournir une estimation du temps d'attente aux patients. De plus, un logiciel ne se fatigue jamais et reste impartial dans ses décisions.
+
+\vspace{5mm}
+
+L'utilité d'un tel projet est de soulager le personnel médical de cette charge mentale, notamment lorsque les hôpitaux sont surchargés, et d'automatiser des stratégies pouvant être biaisées ou injustes en fonction de la fatigue.
+
+Par ailleurs, un autre objectif du projet est de donner un sens au niveau de priorité donnés aux patients.
+En effet, des méthodes de classement des blessés existent déjà : on n'est pas pris en charge aux urgences selon l'ordre d'arrivée, mais selon un classement. Au Québec par exemple, celui-ci s'effectue selon 5 niveaux de priorité : Réanimation, Condition très urgente, Condition urgente, Condition semi-urgente et Condition non urgente.
+
+Si quelques exemples sont donnés pour chaque catégorie, ces catégories binaires restent subjectives : l'objectif final de ce projet est aussi d'être en capacité d’expliquer pourquoi tel ou tel patient a reçu tel ou tel niveau de priorité - désormais réparti sur une infinité de valeurs et personnalisable à chaque cas.
+
+\vspace{5mm}
+
+Cette propriété d’intelligibilité est d’autant plus importante dans un domaine critique tel que le triage dans les services d’urgences, où des vies sont en jeu : parmi les principes directeurs pour l’usage de l’IA en santé, l’OMS impose aux systèmes de garantir la transparence, l’explicabilité, et la compréhension (3ème principe).
+
+Par ailleurs, l’intelligibilité sera bientôt imposée à tout système IA critique à haut risque par l’Union Européenne avec l’AI Act.
+
+Nous allons donc utiliser la logique continue pour déterminer un score de priorité : plus ce score sera élevé, plus le patient est susceptible de passer rapidement.
+
+\vspace{5mm}
+
+Comparer le score de deux patients permettra de déterminer qui doit passer en premier.
+
+\vfill
+
+{\centering \textbf{Avertissement :} Ce système flou n’a pas été réalisé ni audité par des professionnels de santé et peut comporter des défauts. Le système n'est donc pas utilisable dans son état actuel en situation réelle. L’objectif de ce projet est de montrer qu’il est possible d’automatiser le choix de l’ordre de passage des patients réalisé par le personnel médical, néanmoins il pourrait être amélioré. \par}
+\chapter{Variables}
+
+\section{Choix des variables}
+
+Le choix des variables a été effectué en essayant de comprendre comment sont effectués les niveaux de priorités aujourd’hui et a également été basé sur notre expérience personnelle des services.
+
+\vspace{4mm}
+
+Certains critères ont influencé notre choix :
+\vspace{3mm}
+\begin{itemize}
+    \item \textbf{Universalité :} les variables doivent être applicables quel que soit le patient. Puisqu’on traite des patients d’un âge qui varie entre 0 et 100, qui ont tous un profil et un motif d'urgence différent. Il ne faut pas que les questions auxquelles répondent les patients soient trop spécifiques à une catégorie particulière.
+    \vspace{3mm}
+    \item \textbf{Faisabilité :} le patient doit pouvoir être en mesure de répondre aux questions – qui ne doivent donc pas être trop techniques - et de mettre à jour ses réponses.
+    \vspace{3mm}
+    \item \textbf{Validité :} les variables doivent avoir une raison valide d’influencer le résultat. Et lorsque la raison est peu valide alors lui accorder peu d'importance : certaines variables que l'on a choisies ont peu de validité du point de vue général, mais servent en réalité à faire la différence entre deux cas similaires.
+\end{itemize}
+\vspace{8mm}
+Les variables que l'on a choisies ont été classées en trois types :
+\begin{itemize}
+    \item Les données fournies par le patient,
+    \item Les données estimées par le personnel au triage,
+    \item Les informations générales comme les variables de temps que l'on doit aussi considérer.
+\end{itemize}
+
+\subsection{Liste des variables fournies par le patient}
+\begin{itemize}
+    \item Nombre d’organes touchés dans chaque catégorie d’organes
+    \item Niveau de douleur (pour chaque catégorie)
+    \item Durée de la douleur (pour chaque catégorie)
+    \item Antécédents médicaux
+    \item Âge
+    \item Contrainte de temps
+\end{itemize}
+
+\subsection{Listes des variables estimées par le personnel médical au triage}
+\begin{itemize}
+    \item Inconscience du patient
+    \item Importance de la blessure (à première vue)
+    \item Urgence d’action
+    \item Niveau d’agitation du patient
+    \item Temps nécessaire de prise en charge du patient
+    \item Importance du patient
+    \item Importance de la contrainte du patient
+\end{itemize}
+
+\subsection{Listes des informations générales}
+\begin{itemize}
+    \item Temps attendu
+    \item Part d’occupation du service
+\end{itemize}
+
+\section{Variables fournies par le patient}
+Les trois premières variables fournies par le patient dépendent de la partie du corps qui a été touchée, nous avons donc défini trois catégories : les organes vitaux, les organes non vitaux et une dernière catégorie qui comprend à la fois les muscles, la peau et les os que l'on appellera la catégorie du corps.
+
+\vspace{3mm}
+
+Les organes considérés comme vitaux sont les suivants : \textit{le cerveau}, \textit{le cœur}, \textit{les poumons}, \textit{les reins}, \textit{le foie} et \textit{le pancréas}.
+
+\vspace{3mm}
+
+Les organes considérés non-vitaux sont les suivants : \textit{Estomac}, \textit{vessie}, \textit{rate}, \textit{pénis}, \textit{côlon}, \textit{utérus}, \textit{thyroïde}, \textit{testicules}, \textit{ovaires}, \textit{appendice}, \textit{amygdales}, \textit{adénoïdes}, \textit{vésicule biliaire}, \textit{thymus}, \textit{côlon} ainsi que tous les organes du système digestif non cités et les organes liés aux sens (\textit{yeux}, \textit{langue}, ...).
+
+\vspace{3mm}
+
+Enfin, la dernière catégorie comprend les \textit{muscles}, la \textit{peau} et les \textit{os}.
+
+\vspace{4mm
+}
+Tout organe non listé appartient à la deuxième catégorie (organes non-vitaux).
+
+\subsection{Nombre d’organes touchés dans chaque catégorie}
+Pour chaque catégorie listée précédemment, le patient doit indiquer combien d’organes sont touchés : il s’agit d’une variable discrète qui prend les valeurs 1, 2 ou 3.
+
+Lorsque plusieurs organes sont touchés, il peut être difficile d’estimer combien d’organes sont touchés, notamment lorsque l’on doit diviser ce nombre en différentes catégories (vital, non-vital, corps).
+
+C’est pourquoi, lorsque la douleur porte sur plusieurs organes (>2), on considère que 3 organes sont touchés.
+
+\subsection{Niveau de douleur dans chaque catégorie}
+Le patient doit ensuite indiquer à quel point il a mal : encore une fois, indiquer différents niveaux de douleurs pour chaque organe touché dans le cas où la blessure n’est pas localisée qu’à un seul endroit n’est pas une tâche aisée, c’est pourquoi c’est une valeur « moyenne » qui est demandée pour chaque catégorie.
+
+On va tout de même séparer les niveaux de douleurs selon les catégories : une douleur localisée au niveau d’un organe et une douleur due à la fracture d’un os, par exemple, sont deux choses différentes et nécessitent de comprendre à quel point chacune est grave.
+
+\vspace{3mm}
+
+Le niveau de douleur est caractérisé par 5 classes floues : \textbf{Bénin}, \textbf{Supportable}, \textbf{Moyenne}, \textbf{Importante} et \textbf{Extrême}.
+
+\vspace{3mm}
+
+L’appartenance à chacune de ces classes dépend du niveau de douleur, sur une échelle de 1 à 10 que le patient indique pour chaque catégorie d’organes. Les classes ne changent pas selon la catégorie d’organe considérée. 
+
+La partition de ces classes floues est visible en figure \ref{niveaudouleur}.
+
+\vspace{3mm}
+
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Niveau de la douleur sur une échelle de 0 à 10},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=10,
+            xtick={0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (0,1) (2,0)};
+        \node at (axis cs: 0.4, 1.1) {Bénin};
+        
+        \addplot[thick] coordinates {(0,0) (2,1) (2,1) (5,0)};
+        \node at (axis cs: 2, 1.1) {Supportable};
+        
+        \addplot[thick] coordinates {(2,0) (5,1) (5,1) (8,0)};
+        \node at (axis cs: 5, 1.1) {Moyenne};
+
+        \addplot[thick] coordinates {(5,0) (8,1) (8,1) (10,0)};
+        \node at (axis cs: 7.9, 1.1) {Importante};
+
+        \addplot[thick] coordinates {(8,0) (10,1) (10,1) (10,0)};
+        \node at (axis cs: 9.4, 1.1) {Extrême};
+        
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Intensité de la douleur}
+    \label{niveaudouleur}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Bénin :} (0 0 0 2), nombre flou triangulaire normal
+    \item \textbf{Supportable :} (0 2 2 5), nombre flou triangulaire normal
+    \item \textbf{Moyenne :} (2 5 5 8), nombre flou triangulaire normal
+    \item \textbf{Importante :} (5 8 8 10), nombre flou triangulaire normal
+    \item \textbf{Extrême :} (8 10 10 10), nombre flou triangulaire normal
+\end{itemize}
+
+\subsection{Durée de la douleur}
+Le patient indique ensuite depuis combien de temps il ressent la douleur. Sur le même principe que précédemment, il fournit une valeur moyenne pour chacune des catégories.
+Si le patient vient à la suite d'un accident au cours duquel plusieurs organes ont été touchés, la durée sera probablement la même pour chaque catégorie.
+
+Néanmoins, si un autre organe provoque une douleur depuis une période antérieure à l'accident, mais que celle-ci n'influe pas sur le reste et ne fait pas partie des raisons pour lesquelles le patient se présente aux urgences, elle ne doit pas être listée.
+
+\vspace{3mm}
+
+La durée de la douleur est caractérisée par 3 classes floues : \textbf{Brève}, \textbf{Moyenne} et \textbf{Importante}. L’appartenance à chacune de ces classes dépend donc de la durée qui est fournie en minutes par le patient. 
+
+Au-delà de 300 minutes, on considère que la durée est Importante (qui est la qualification la plus élevée).
+
+\vspace{3mm}
+
+La partition ne change pas selon la catégorie d’organe considérée et est visible sur la figure \ref{dureedouleur}.
+
+\vspace{3mm}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Durée de la douleur (en minutes)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=300,
+            xtick={0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (0,1) (60,0)};
+        \node at (axis cs: 15, 1.1) {Brève};
+        
+        \addplot[thick] coordinates {(0,0) (70,1) (120,1) (210,0)};
+        \node at (axis cs: 95, 1.1) {Moyenne};
+        
+        \addplot[thick] coordinates {(120,0) (210,1) (300,1) (300,1)};
+        \node at (axis cs: 240, 1.1) {Importante};
+        
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Durée de la douleur}
+    \label{dureedouleur}
+\end{figure}
+
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Brève :} (0 0 0 60), nombre flou triangulaire normal
+    \item \textbf{Moyenne :} (0 70 120 210), intervalle flou trapézoïdal normal
+    \item \textbf{Importante :} (120 210 300 300), intervalle flou trapézoïdal normal
+\end{itemize}
+
+
+\subsection{Antécédents médicaux}
+Le patient indique s’il a déjà rencontré ce problème auparavant. 
+
+Il s’agit donc d’une variable binaire qui prend les valeurs : \textbf{OUI} ou \textbf{NON}.
+
+Même si c’est le patient qui indique cette variable, le personnel médical doit la valider en s’assurant que cet antécédent a bien un lien avec le mal considéré.
+
+\subsection{Âge}
+Le patient indique son âge : sur une échelle de 0 à 100 (au-delà de 100, le système ramène la valeur à 100).
+
+\vspace{3mm}
+
+L’âge permet ensuite de caractériser le patient selon 4 classes floues : \textbf{Nourrisson}, \textbf{Enfant}, \textbf{Adulte} et \textbf{Sénior}.
+
+La partition de ces classes floues est visible sur la figure \ref{age}.
+
+\vspace{3mm}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Âge (en années)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=100,
+            xtick={0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+            legend style={at={(0.95,0.05)},anchor=south east}
+        ]
+
+        \addplot[blue,thick] coordinates {(0,1) (0,1) (0,1) (2,0)};
+        \addlegendentry{Nourrisson};
+        
+        \addplot[thick] coordinates {(0,0) (4,1) (10,1) (21,0)};
+        \node at (axis cs: 7, 1.1) {Enfant};
+
+        \addplot[thick] coordinates {(10,0) (21,1) (45,1) (70,0)};
+        \node at (axis cs: 33, 1.1) {Adulte};
+        
+        \addplot[thick] coordinates {(50,0) (80,1) (100,1) (100,1)};
+        \node at (axis cs: 85, 1.1) {Sénior};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Âge}
+    \label{age}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Nourrisson :} (0 0 0 2), nombre flou triangulaire normal
+    \item \textbf{Enfant :} (0 4 10 21), intervalle flou trapézoïdal normal
+    \item \textbf{Adulte :} (10 21 45 70), intervalle flou trapézoïdal normal
+    \item \textbf{Sénior :} (50 80 100 100), intervalle flou trapézoïdal normal
+\end{itemize}
+
+\subsection{Contrainte de temps}
+Enfin, la dernière donnée fournie par le patient est la contrainte de temps : si le patient a un impératif (rendez-vous, enfants à récupérer, etc.), il peut l’indiquer en indiquant combien d’heures il est disponible. 
+
+Cette contrainte n’impose pas que la prise en charge soit effectuée dans ce délai, mais peut permettre de passer avant un autre patient avec une situation similaire qui, lui, a du temps devant lui.
+
+\vspace{3mm}
+
+La contrainte est ensuite caractérisée par 3 classes floues : \textbf{Élevée}, \textbf{Moyenne} et \textbf{Faible}.
+
+Moins le patient a de temps disponible devant lui, plus la contrainte est élevée, et plus le patient a de temps, plus la contrainte est faible.
+
+La partition de ces classes floues est visible en figure \ref{contraintetemps}.
+
+\vspace{3mm}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Contrainte de temps du patient (en heures)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=8,
+            xtick={0, 1, 2, 3, 4, 5, 6, 7, 8},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (0,1) (2,0)};
+        \node at (axis cs: 0.5, 1.1) {Élevée};
+        
+        \addplot[thick] coordinates {(0,0) (2,1) (3,1) (5,0)};
+        \node at (axis cs: 3, 1.1) {Moyenne};
+        
+        \addplot[thick] coordinates {(3,0) (6,1) (8,1) (8,1)};
+        \node at (axis cs: 6, 1.1) {Faible};
+        
+        \end{axis}
+    \end{tikzpicture}
+    \centering
+    \caption{Contrainte de temps (moins le patient a de temps devant lui, plus la contrainte de temps est dite "élevée")}
+    \label{contraintetemps}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Élevée :} (0 0 0 1), nombre flou triangulaire normal
+    \item \textbf{Moyenne :} (0.5 3 5 8), intervalle flou trapézoïdal normal
+    \item \textbf{Faible :} (6 10 20 20), intervalle flou trapézoïdal normal
+\end{itemize}
+
+\section{Données fournies par le personnel médical}
+En plus des variables fournies par le patient, il est également nécessaire de prendre en compte d’autres informations observées par le personnel médical.
+On accordera par la suite plus d'importance à ces variables qu'à celles fournies par le patient.
+
+\subsection{Inconscience du patient}
+Dans le cas où le patient est inconscient et est donc en incapacité de répondre aux questions, la variable inconscience remplace les trois variables liées à la douleur (nombre d’organes touchés, niveau et durée de la douleur).
+
+Le médecin détermine si le patient est inconscient : si c’est le cas, la valeur 1 lui est attribué ; s’il est conscient, la valeur 0. Il s'agit donc d'une variable binaire.
+
+Cette variable est la première question demandée par le programme afin d’éviter d’avoir à répondre 0 partout pour les variables remplacées.
+
+Pour les autres données que doit fournir le patient (âge, contrainte de temps, antécédents médicaux) c’est à la personne qui accompagne le blessé de répondre.
+
+\subsection{Importance de la blessure (à première vue)}
+Pendant que le patient répond aux questions, le médecin observe le patient et essaie d’estimer l'importance de la blessure, à première vue.
+
+Il entre alors une valeur entre 0 et 10, où 0 correspond à une blessure superficielle et 10 à une situation où la vie du patient est en danger.
+Dans le cas de suspicion de maladie contagieuse, il peut aussi prendre ce facteur en compte dans la note en augmentant ce degré afin que le patient passe le moins de temps possible dans la salle d’attente.
+
+\vspace{3mm}
+
+Cette échelle permet de caractériser l’importance de la blessure par 4 classes floues : \textbf{Faible}, \textbf{Modérée}, \textbf{Élevée} et \textbf{Très Élevée}.
+
+La partition de ces classes floues est visible en figure \ref{importanceblessure}.
+
+\vspace{3mm}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Importance de la blessure (sur une échelle de 1 à 10)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=10,
+            xtick={0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,0) (0,1) (1,1) (3,0)};
+        \node at (axis cs: 0.5, 1.1) {Faible};
+        
+        \addplot[thick] coordinates {(1,0) (3.5,1) (4.5,1) (6.5,0)};
+        \node at (axis cs: 4, 1.1) {Modérée};
+        
+        \addplot[thick] coordinates {(4.5,0) (6.5,1) (7.5,1) (9,0)};
+        \node at (axis cs: 7, 1.1) {Élevée};
+
+        \addplot[thick] coordinates {(8,0) (9,1) (10,1) (10,0)};
+        \node at (axis cs: 9.2, 1.1) {Très élevée};
+        \end{axis}
+    \end{tikzpicture}
+    \centering
+    \caption{Importance de la blessure (à première vue) selon le médecin}
+    \label{importanceblessure}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Faible :} (0 0 1 3), intervalle flou trapézoïdal normal
+    \item \textbf{Modérée :} (1 3.5 4.5 6.5), intervalle flou trapézoïdal normal
+    \item \textbf{Élevée :} (4.5 6.5 7.5 9), intervalle flou trapézoïdal normal
+    \item \textbf{Très élevée :} (8 9 10 10), nombre flou triangulaire normal
+\end{itemize}
+
+\subsection{Urgence d’action}
+En même temps qu’il détermine l’importance de la blessure, le médecin détermine l’urgence d’action sur une échelle de 0 à 10 : à 0, quel que soit le délai de prise en charge, la blessure ne va pas empirer tandis qu’à 10 il faut agir le plus vite possible.
+Par exemple, un cas d’entorse est moins urgent à traiter qu’un cas d’ingestion de produit toxiques.
+
+\vspace{3mm}
+
+Cette urgence d’action est caractérisée par 4 classes floues selon le degré donné par le médecin : \textbf{Relative}, \textbf{Faible}, \textbf{Moyenne} et \textbf{Urgente}.
+
+La partition de ces classes floues est visible en figure \ref{urgenceaction}.
+
+\vspace{3mm}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Urgence d'action (sur une échelle de 1 à 10)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=10,
+            xtick={0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (0,1) (3,0)};
+        \node at (axis cs: 0.6, 1.1) {Relative};
+
+        \addplot[thick] coordinates {(1,0) (3,1) (3,1) (5,0)};
+        \node at (axis cs: 3, 1.1) {Faible};
+        
+        \addplot[thick] coordinates {(3,0) (6,1) (6,1) (8,0)};
+        \node at (axis cs: 6, 1.1) {Moyenne};
+        
+        \addplot[thick] coordinates {(6,0) (8,1) (10,1) (10,1)};
+        \node at (axis cs: 9, 1.1) {Urgente};
+        \end{axis}
+    \end{tikzpicture}
+    \centering
+    \caption{Urgence d'action (d'après le médecin)}
+    \label{urgenceaction}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Relative :} (0 0 0 3), nombre flou triangulaire normal
+    \item \textbf{Faible :} (1 3 3 5), nombre flou triangulaire normal
+    \item \textbf{Moyenne :} (3 6 6 8), nombre flou triangulaire normal
+    \item \textbf{Urgente :} (6 8 10 10), intervalle flou trapézoïdal normal
+\end{itemize}
+
+
+\subsection{Niveau d’agitation du patient}
+Le niveau d’agitation du patient peut également être un indicateur important. Un patient calme peut indiquer qu’il gère sa douleur ou que la blessure n’est pas trop grave, tandis qu’un patient agité peut nécessiter une prise en charge rapide pour éviter d’aggraver sa situation ou celle des autres patients.
+
+Pour estimer le niveau d’agitation du patient, il peut observer sa coopération à répondre aux questions ou au contraire, son opposition.
+Un patient qui pleure, qui est anxieux, ou encore qui insulte les personnels soignants sont aussi des signes d’agitation.
+
+\vspace{3mm}
+
+L’agitation est alors mesurée sur une échelle de 1 à 10 puis est caractérisée selon 3 classes floues : \textbf{Faible}, \textbf{Moyenne} et \textbf{Forte}.
+
+La partition de ces classes floues est visible en figure \ref{niveauagitation}.
+
+\vspace{3mm}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Niveau d'agitation (sur une échelle de 1 à 10)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=10,
+            xtick={0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (1,1) (3,0)};
+        \node at (axis cs: 0.5, 1.1) {Faible};
+        
+        \addplot[thick] coordinates {(1,0) (3.5,1) (5,1) (7,0)};
+        \node at (axis cs: 4.25, 1.1) {Moyenne};
+        
+        \addplot[thick] coordinates {(5,0) (8,1) (10,1) (10,1)};
+        \node at (axis cs: 9, 1.1) {Forte};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Niveau d'agitation (estimé)}
+    \label{niveauagitation}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Calme :} (0 0 1 3), intervalle flou trapézoïdal normal
+    \item \textbf{Agité :} (1 3.5 5 7), intervalle flou trapézoïdal normal
+    \item \textbf{Très agité :} (5 8 10 10), intervalle flou trapézoïdal normal
+\end{itemize}
+
+\subsection{Temps nécessaire de prise en charge du patient}
+Le temps nécessaire de prise en charge est également un critère à considérer. Si le temps de prise en charge est très long, cela peut rallonger l'attente d'autres patients qui auraient pris moins de temps.
+
+\vspace{3mm}
+
+Le temps nécessaire est caractérisé par 3 classes floues : \textbf{Faible}, \textbf{Moyen} et \textbf{Élevé}.
+
+La partition de ces classes floues est visible en figure \ref{tempspriseencharge}.
+
+\vspace{3mm}
+
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Temps de la prise en charge estimé (en min)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=240,
+            xtick={0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (30,1) (60,0)};
+        \node at (axis cs: 15, 1.1) {Faible};
+        
+        \addplot[thick] coordinates {(30,0) (60,1) (100,1) (150,0)};
+        \node at (axis cs: 80, 1.1) {Moyen};
+        
+        \addplot[thick] coordinates {(100,0) (150,1) (240,1) (240,1)};
+        \node at (axis cs: 180, 1.1) {Élevé};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Estimation du temps de prise en charge}
+    \label{tempspriseencharge}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Faible :} (0 0 30 60), intervalle flou trapézoïdal normal
+    \item \textbf{Moyen :} (30 60 100 150), intervalle flou trapézoïdal trapézoïdal normal
+    \item \textbf{Élevé :} (100 150 240 240), intervalle flou trapézoïdal normal
+\end{itemize}
+
+\subsection{Importance du patient}
+Le personnel soignant peut juger l’importance du patient (haut grade militaire, personnalité publique, parent célibataire d’enfants, …) : cette variable peut influer légèrement à la hausse mais n’est pas décisive, d’autant plus que ce degré d’importance (sur une échelle de 0 à 10) est subjectif.
+
+\vspace{2mm}
+
+Cette variable souligne l’importance de la personne pour les autres, que ce soit par rapport au métier qu'elle occupe ou en raison des enfants qu'elle possède.
+
+\vspace{3mm}
+
+La valeur entrée par le personnel médical permet de caractériser l’importance du patient selon 4 classes : \textbf{Normale}, \textbf{Moyenne}, \textbf{Élevée} et \textbf{Très Élevée}.
+
+La partition de ces classes floues est visible en figure \ref{importancepatient}.
+
+\vspace{3mm}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Importance de la vie du patient sur une échelle de 1 à 10},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=10,
+            xtick={0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (1,1) (3,0)};
+        \node at (axis cs: 0.6, 1.1) {Normale};
+        
+        \addplot[thick] coordinates {(2,0) (4,1) (5,1) (6,0)};
+        \node at (axis cs: 4.5, 1.1) {Moyenne};
+        
+        \addplot[thick] coordinates {(5,0) (6,1) (8,1) (10,0)};
+        \node at (axis cs: 7, 1.1) {Élevée};
+
+        \addplot[thick] coordinates {(8,0) (10,1) (10,1) (10,0)};
+        \node at (axis cs: 9.2, 1.1) {Très élevée};
+        \end{axis}
+    \end{tikzpicture}
+    \centering
+    \caption{Importance du patient (métier, célébrité, vie de famille)}
+    \label{importancepatient}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Normale :} (0 0 1 3), intervalle flou trapézoïdal normal
+    \item \textbf{Moyenne :} (2 4 5 6), intervalle flou trapézoïdal normal
+    \item \textbf{Élevée :} (5 6 8 10), intervalle flou trapézoïdal normal
+    \item \textbf{Très Élevée :} (8 10 10 10), nombre flou triangulaire normal
+\end{itemize}
+
+\subsection{Importance de la contrainte du patient}
+
+Le personnel médical peut juger l’importance de la contrainte décrite par le patient et en juger l’importance.
+
+Si un patient a des horaires contraignants mais que sa présence à ses derniers est contingente, le personnel peut y apposer un degré d’importance faible. Et dans le cas inverse, un degré d’importance forte.
+Ce degré permet de prendre plus ou moins compte de la contrainte décrite.
+
+\vspace{3mm}
+
+Mesuré sur une échelle de 0 à 10, il permet de caractérisé l’importance de la contrainte selon 4 classes floues : \textbf{Insignifiante}, \textbf{Moyenne}, \textbf{Importante} et \textbf{Primordiale}.
+
+La partition de ces classes floues est visible en figure \ref{importancecontrainte}.
+
+\vspace{3mm}
+
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Importance de la contrainte sur une échelle de 1 à 10},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=10,
+            xtick={0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (1,1) (3,0)};
+        \node at (axis cs: 1, 1.1) {Insignifiante};
+        
+        \addplot[thick] coordinates {(1,0) (3,1) (4.5,1) (6.5,0)};
+        \node at (axis cs: 3.75, 1.1) {Moyenne};
+        
+        \addplot[thick] coordinates {(4.5,0) (6.5,1) (7.5,1) (10,0)};
+        \node at (axis cs: 7, 1.1) {Importante};
+
+        \addplot[thick] coordinates {(8.5,0) (10,1) (10,1) (10,0)};
+        \node at (axis cs: 9.2, 1.1) {Primordiale};
+        \end{axis}
+    \end{tikzpicture}
+    \centering
+    \caption{Importance de la contrainte}
+    \label{importancecontrainte}
+\end{figure}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Insignifiante :} (0 0 1 3), intervalle flou trapézoïdal normal
+    \item \textbf{Moyenne :} (2 3 4.5 6.5), intervalle flou trapézoïdal normal
+    \item \textbf{Importante :} (4.5 6.5 7.5 10), intervalle flou trapézoïdal normal
+    \item \textbf{Primordiale :} (8.5 10 10 10), nombre flou triangulaire normal
+\end{itemize}
+
+\section{Informations générales}
+Enfin, en plus des variables fournies par le patient et observées par le personnel médical, on prend en compte certaines informations générales qu'on pourrait imaginer implantées et mises à jour automatiquement dans le logiciel final. 
+
+\subsection{Temps attendu}
+À partir du moment où le patient arrive et répond au questionnaire, on pourrait lancer un chronomètre qui mesure le temps attendu par chaque patient et on pourrait imaginer une actualisation permanente
+
+Néanmoins, dans le cas de notre système actuel c’est une variable que l’on rentre à la main.
+
+\vspace{3mm}
+
+Mesuré en minute, il permet de caractériser le temps qu’a attendu le patient selon 3 classes floues : \textbf{Bref}, \textbf{Moyen} et \textbf{Important}.
+
+La partition de ces classes floues est visible en figure \ref{tempsattendu}.
+
+\vspace{3mm}
+
+\begin{figure}[h!]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Temps attendu (en minutes)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=300,
+            xtick={0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (30,1) (90,0)};
+        \node at (axis cs: 20, 1.1) {Bref};
+        
+        \addplot[thick] coordinates {(30,0) (120,1) (120,1) (210,0)};
+        \node at (axis cs: 120, 1.1) {Moyen};
+        
+        \addplot[thick] coordinates {(120,0) (210,1) (300,1) (300,1)};
+        \node at (axis cs: 240, 1.1) {Important};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Temps déjà attendu dans la salle d'attente}
+    \label{tempsattendu}
+\end{figure}
+
+\vspace{3mm}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Bref :} (0 0 30 90), intervalle flou trapézoïdal normal
+    \item \textbf{Moyen :} (30 120 120 190), nombre flou triangulaire normal
+    \item \textbf{Important :} (120 210 300 300), intervalle flou trapézoïdal normal
+\end{itemize}
+
+\subsection{Part d’occupation du service}
+Enfin, la dernière variable est l’occupation du service : exprimée entre 0 et 100\%, cette variable indique si la prise en charge est possible ou non.
+
+Encore une fois, en situation réelle une automatisation pourrait probablement fournir cette variable, mais dans notre cas elle doit être entrée manuellement.
+
+\vspace{3mm}
+
+Cette proportion permet de catégoriser l’occupation du service selon 4 catégories : \textbf{Disponible}, \textbf{Modéré}, \textbf{Chargé} et \textbf{Surchargé}.
+
+La partition de ces classes floues est visible en figure \ref{occupationservice}.
+
+\vspace{3mm}
+
+\begin{figure}[H]
+    \centering
+    \begin{tikzpicture}
+        \begin{axis}[
+            width=15cm,
+            height=5cm,
+            xlabel={Occupation du service (en \%)},
+            ylabel={},
+            ymin=0, ymax=1.2,
+            xmin=0, xmax=100,
+            xtick={0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100},
+            ytick={0, 0.2, 0.4, 0.6, 0.8, 1},
+            ymajorgrids=true,
+            xmajorgrids=true,
+            grid style=dashed,
+            title={},
+        ]
+
+        \addplot[thick] coordinates {(0,1) (0,1) (15,1) (30,0)};
+        \node at (axis cs: 9, 1.1) {Disponible};
+        
+        \addplot[thick] coordinates {(15,0) (35,1) (45,1) (65,0)};
+        \node at (axis cs: 40, 1.1) {Modéré};
+        
+        \addplot[thick] coordinates {(45,0) (65,1) (80,1) (100,0)};
+        \node at (axis cs: 72.5, 1.1) {Chargé};
+
+        \addplot[thick] coordinates {(85,0) (100,1) (100,1) (100,1)};
+        \node at (axis cs: 93, 1.1) {Surchargé};
+        \end{axis}
+    \end{tikzpicture}
+    \caption{Occupation du service}
+    \label{occupationservice}
+\end{figure}
+
+\vspace{3mm}
+
+Avec (en notation de Kauffmann) :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item \textbf{Faible :} (0 0 0 30), nombre flou triangulaire normal
+    \item \textbf{Moyenne :} (20 40 50 60), intervalle flou trapézoïdal normal
+    \item \textbf{Élevée :} (50 70 80 90), intervalle flou trapézoïdal normal
+    \item \textbf{Très élevée :} (80 90 100 100), nombre flou triangulaire normal
+\end{itemize}
+
+\chapter{Architecture du système global}
+
+Sur la page suivante est visible l'architecture complète du système où chaque parallélépipède (SF1 à SF10) correspond à un système flou de classification (qui seront tous détaillés dans le chapitre 3), l'hexagone correspond à une agrégation floue et enfin le système flou final labellisé "Scoring" est un système flou de régression, chacune des conclusions de ses règles étant une valeur numérique et dont l'inférence déductive floue déterminera le score final.
+
+\vspace{5mm}
+
+On remarque également deux grandes parties indépendantes qui ne se rejoignent que dans le système flou de scoring final : en effet, la partie supérieure gèrent toutes les variables relatives à l'état du patient tandis que la partie inférieure s'occupent des variables extérieures à la blessure afin de déterminer si le contexte est favorable ou non à ce que ce patient passe rapidement.
+
+
+\newpage
+\thispagestyle{empty}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{Schéma_final.png}
+    \caption{Système complet}
+    \label{fig:schema}
+\end{figure}
+
+\newpage
+\thispagestyle{empty}
+\mbox{}
+\newpage
+
+\chapter{Systèmes flous}
+
+\section{SF-1 : Gravité subjective de la blessure}
+
+Ce système flou évalue la gravité de la blessure en fonction des informations décrites par le patient, à savoir : le nombre d’organes touchés par catégorie, le niveau de douleur et la durée associée à la catégorie courante.
+
+Ce système est mobilisé 3 fois : il est une première fois mobilisé pour les données concernant les organes vitaux, puis une deuxième fois pour les organes non-vitaux et enfin une dernière fois pour le reste du corps.
+
+Les 3 fois, les mêmes règles sont appliquées.
+
+
+\vspace{3mm}
+
+Le référentiel des sorties possibles est : $X = \{GN, GTf, Gf, GM, GF, GTF\}$, avec :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item GN : Gravité Nulle
+    \item GTf : Gravité Très Faible
+    \item Gf : Gravité faible
+    \item GM : Gravité Moyenne
+    \item GF : Gravité Forte
+    \item GTF : Gravité Très Forte
+\end{itemize}
+
+\vspace{3mm}
+
+Les règles sont les suivantes :
+
+
+\subsection*{Si la douleur est ressentie à un seul endroit :}
+{ \centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\parbox{5cm}{\vspace{0.2cm} \hspace{1.5cm} Durée de la douleur \\ \\ Niveau de douleur \vspace{0.2cm}} & \parbox{2.5cm}{\centering Brève} & \parbox{2.5cm}{\centering Moyenne} & \parbox{2.5cm}{\centering Importante} \\
+
+\hline
+Bénin & GN & GN & GN \\
+\hline
+Supportable & GTf & GTf & Gf \\
+\hline
+Moyenne & Gf & GM & GM \\
+\hline
+Importante & GM & GF & GF \\
+\hline
+Extrême & GM & GF & GF \\
+\hline
+\end{tabular}
+\par
+}
+
+\subsection*{Si la douleur est ressentie à deux endroits :}
+{ \centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\parbox{5cm}{\vspace{0.2cm} \hspace{1.5cm} Durée de la douleur \\ \\ Niveau de douleur \vspace{0.2cm}} & \parbox{2.5cm}{\centering Brève} & \parbox{2.5cm}{\centering Moyenne} & \parbox{2.5cm}{\centering Importante} \\
+\hline
+Bénin & GN & GN & GN \\
+\hline
+Supportable & GTf & GTf & Gf \\
+\hline
+Moyenne & GTf & Gf & GM \\
+\hline
+Importante & Gf & GM & GF \\
+\hline
+Extrême & GM & GF & GTF \\
+\hline
+\end{tabular}
+\par
+}
+\subsection*{Si la douleur est ressentie à plus de trois endroits :}
+{ \centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\parbox{5cm}{\vspace{0.2cm} \hspace{1.5cm} Durée de la douleur \\ \\ Niveau de douleur \vspace{0.2cm}} & \parbox{2.5cm}{\centering Brève} & \parbox{2.5cm}{\centering Moyenne} & \parbox{2.5cm}{\centering Importante} \\
+\hline
+Bénin & GN & GN & GTf \\
+\hline
+Supportable & GTf & Gf & GM \\
+\hline
+Moyenne & Gf & GM & GF \\
+\hline
+Importante & GF & GF & GTF \\
+\hline
+Extrême & GTF & GTF & GTF \\
+\hline
+\end{tabular}
+\par
+}
+\vspace{5mm}
+
+\subsection*{Schéma d'inférence déductive de SIF-1}
+
+Ce système flou prend en paramètre d'entrée des variables fournies par l'utilisateur, donc des singletons nets que l'on doit fuzzifier. 
+
+Nous avons donc utilisé l'algorithme de Zalila Classification, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+
+\section{Agrégation floue : agrégation des gravités intermédiaires}
+
+Afin d'obtenir la gravité ressentie globale du patient, on a besoin de condenser les 3 conséquences de gravité que l'on a calculées précédemment. On a donc créé un opérateur de compensation de type moyenne appliqué à des ensembles flous de X. Les 3 conséquences floues issues de l'inférence de nos trois SFI1 étant 3 ensembles flous de X.
+
+Lorsque le patient n'a mal qu'à un seul endroit, l'on attribue simplement la valeur de la gravité de cet organe à la gravité globale. Sinon, lorsque le patient a mal à au minimum 2 types d'organes différents, l'on calcule une moyenne pondérée entre nos 2 ou 3 ensembles floues qui sont les conséquences floues des SFI1 précédents. 
+
+L'on a choisi nos pondérations de telle façon à ce que lorsque le patient a mal à un organe vital les conséquences de l'ensemble floue associé sont plus prises en compte que les conséquences de l'ensemble liées aux organes non vitaux elles-mêmes plus importante que l'ensemble liée aux organes du corps.
+
+Cet opérateur est donc une application de [0,1] x [0,1] avec un résultat dans [0,1]  
+
+Néanmoins, quelle que soit la catégorie, dans les cas extrêmes la vie est en péril : la différence entre ces coefficients n’est donc pas drastique.
+
+De plus, si le patient n’est touché qu’à une catégorie sur les trois ou deux catégories sur les trois, la formule diffère.
+
+\vspace{3mm}
+
+Voici le calcul d’agrégation pour chaque cas :
+
+\begin{itemize}
+    \item Si seule la catégorie du corps est touchée : 
+    \[
+    csqGraviteRessentie = csqSFCorps;
+    \]
+    \item Si seuls les organes non vitaux sont touchés : 
+    \[
+    csqGraviteRessentie = csqSFNonVitaux;
+    \]
+    \item Si seuls les organes vitaux sont touchés : 
+    \[
+    csqGraviteRessentie = csqSFVitaux;
+    \]
+    \item Si seuls le reste du corps et les organes non vitaux sont touchés : 
+    \[
+    csqGraviteRessentie = 0.4 \times csqSFCorps + 0.45 \times csqSFNonVitaux;
+    \]
+    \item Si seuls le reste du corps et les organes vitaux sont touchés : 
+    \[
+    csqGraviteRessentie = 0.35 \times csqSFCorps + 0.50 \times csqSFVitaux;
+    \]
+    \item Si seuls les organes non-vitaux et vitaux sont touchés : 
+    \[
+    csqGraviteRessentie = 0.4 \times csqSFNonVitaux + 0.55 \times csqSFVitaux;
+    \]
+    \item Si tous les types d’organes sont touchés : 
+    \[
+    csqGraviteRessentie = 0.37 \times csqSFVitaux + 0.33 \times csqSFNonVitaux + 0.30 \times csqSFCorps;
+    \]
+\end{itemize}
+
+Et si le patient est inconscient, alors :
+\[
+csqGraviteRessentie = 0 : 
+\]
+C’est alors uniquement l’avis du médecin qui jouera dans la détermination de l'ampleur de la blessure.
+
+Avec :
+\begin{itemize}
+    \item \textit{csqGraviteRessentie} : le résultat de l'agrégation
+    \item \textit{csqSFVitaux} : la conséquence floue du SIF-1 appliqué aux organes vitaux
+    \item \textit{csqSFNonVitaux} : la conséquence floue du SIF-1 appliqué aux organes non vitaux
+    \item \textit{csqSFCorps} : la conséquence floue du SIF-1 appliqué à la catégorie du reste du corps
+\end{itemize}
+
+\vspace{3mm}
+
+Puisque le référentiel est le même à chaque fois (les entrées proviennent toutes du SIF-1), le résultat de l’agrégation est sur le même référentiel que la sortie du SIF-1, à savoir : 
+
+$X = \{GN, GTf, Gf, GM, GF, GTF\}$
+
+\section{SIF-2 : Première expertise médicale}
+
+Ce système flou prend en compte l’importance de la blessure, l’urgence d’action et l’existence d’éventuels antécédents médicaux pour effectuer une première expertise médicale.
+
+\vspace{3mm}
+
+Le référentiel des sorties possibles est : $X = \{EA, EP, EN, Ef, EZ\}$, avec :
+
+\vspace{1mm}
+
+\begin{itemize}
+    \item EA : Expertise Alarmante : le patient doit être pris en charge au plus vite
+    \item EP : Expertise Préoccupante : le patient doit être pris en charge assez rapidement
+    \item EN : Expertise Nuancée : le patient doit être pris en charge
+    \item Ef : Expertise faiblement Importante : le patient peut attendre avant d’être pris en charge
+    \item EZ : Expertise Nulle : la situation du patient ne représente aucun danger pour lui et les autres
+\end{itemize}
+
+\subsubsection*{Antécédents médicaux : NON}
+{ \centering
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+Urgence d’action & Faible (IF) & Modérée (IM) & Élevée (IE) & Très Élevée (ITE) \\
+\hline
+Relative (UR) & EZ & Ef & EN & EP \\
+\hline
+Faible (UF) & Ef & EN & EN & EP \\
+\hline
+Moyenne (UM) & EN & EN & EP & EA \\
+\hline
+Urgente (UU) & EN & EP & EA & EA \\
+\hline
+\end{tabular}
+\par
+}
+\subsubsection*{Antécédents médicaux : OUI}
+{ \centering
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+Urgence d’action & Faible (IF) & Modérée (IM) & Élevée (IE) & Très Élevée (ITE) \\
+\hline
+Relative (UR) & EZ & Ef & EN & EP \\
+\hline
+Faible (UF) & Ef & EN & EP & EP \\
+\hline
+Moyenne (UM) & Ef & EN & EP & EA \\
+\hline
+Urgente (UU) & EN & EA & EA & EA \\
+\hline
+\end{tabular}
+\par
+}
+
+\subsection*{Schéma d'inférence déductive de SIF-2}
+
+Ce système flou prend en paramètre d'entrée des variables fournies par l'utilisateur, donc des singletons nets que l'on doit fuzzifier. 
+
+Nous avons donc utilisé l'algorithme de Zalila Classification, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+
+
+\section{SIF-3 : Ampleur de la blessure}
+
+Ce système flou prend en entrée les sorties des deux systèmes flous précédents : en prenant en compte le ressenti du patient et le premier avis du médecin, ce système détermine l’ampleur de la blessure.
+Dans la détermination des règles, nous avons donné plus d'importance à la première expertise qu'aux ressentis du patient.
+
+\vspace{3mm}
+
+Le référentiel des sorties possibles est : $X = \{AN, ATF, AF, AM, Af, ATf, AN\}$
+
+Avec :
+\begin{itemize}
+    \item AE : Ampleur Extrême 
+    \item ATF : Ampleur Très Forte
+    \item AF : Ampleur Forte
+    \item AM : Ampleur Moyenne
+    \item Af : Ampleur Faible
+    \item ATf : Ampleur Très Faible
+    \item AN : Ampleur Nulle
+\end{itemize}
+
+\vspace{3mm}
+
+\subsubsection*{Si le patient est inconscient} 
+
+Inconscient = OUI (=1) : on ne prend pas en compte le ressenti du patient puisque qu’on ne peut pas l’obtenir, on se base uniquement sur la première expertise médicale pour estimer l'ampleur de la blessure.
+
+\vspace{3mm}
+{\centering
+\begin{tabular}{|l|c|}
+\hline
+\parbox{5cm}{\vspace{0.2cm} 1ère Expertise médicale \vspace{0.2cm}} & Ampleur de la blessure \\
+\hline
+Expertise Nulle (EZ) & ATf \\
+\hline
+Expertise Faible (Ef) & Af \\
+\hline
+Expertise Nuancée (EN) & AM \\
+\hline
+Expertise Préoccupante (EP) & AF \\
+\hline
+Expertise Alarmante (EA) & ATF \\
+\hline
+\end{tabular}
+\par }
+\subsubsection*{Sinon :}
+
+{\centering
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\parbox{4cm}{\vspace{0.2cm} \hspace{0.8cm} Gravité subjective \\ \\ 1ère expertise \vspace{0.2cm}} & \parbox{2cm}{\centering Gravité Nulle \\ (GN)} & \parbox{2cm}{\centering Gravité Très Faible (GTf)} & \parbox{2cm}{\centering Gravité Faible \\ (Gf)} & \parbox{2cm}{\centering Gravité Moyenne (GM)} & \parbox{2cm}{\centering Gravité Forte \\ (GF)} & \parbox{2cm}{\centering Gravité Très Forte (GTF)} \\
+\hline
+Expertise Nulle (EZ) & AN & AN & ATf & Af & Af & AM \\
+\hline
+Expertise Faible (Ef) & AN & ATf & Af & Af & AM & AF \\
+\hline
+Expertise Nuancée (EN) & ATf & Af & AM & AM & AF & ATF \\
+\hline
+Expertise Préoccupante (EP) & Af & AM & AF & AF & ATF & AE \\
+\hline
+Expertise Alarmante (EA) & AM & AF & ATF & ATF & AE & AE \\
+\hline
+\end{tabular}
+}
+\par }
+
+\subsection*{Schéma d'inférence déductive de SIF-3}
+
+Les valeurs de certains antécédents pouvant être floues, on a opté pour l'algorithme de Zalila Généralisé, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+Pour obtenir le degré de déclenchement des règles, on a décidé d'opérer la qualification de la valeur floue de l'antécédent A' normale, selon la classe A normale, par calcul du degré de :
+
+$\vee$-$\wedge$ possibilité $\Pi_{ \wedge A'}(A) = h(A' \cap_{\wedge} A)$. 
+
+\vspace{5mm}
+
+Le seuil $h_{min}$ de normalisation est fixé à 0.25 : ce seuil est fixé assez bas car on veut éviter au maximum qu'un patient se retrouve sans score de priorité.
+
+Si cela doit arriver, alors le système refuse de prendre une décision.
+
+\section{SIF-4 : Mal-Être}
+
+Ce système flou évalue le mal-être du patient en fonction du temps qu’il a déjà attendu et du niveau d’agitation du patient.
+Plus le patient attend, plus il risque, au mieux : de s’impatienter ; et au pire : de s’énerver.
+Par ailleurs, l’état dans lequel il est arrivé (selon son niveau d’anxiété ou d’irritabilité) permet également de mesurer le niveau de mal-être du patient.
+
+\vspace{3mm}
+
+Le référentiel des sorties possibles est : $X = \{MN, Mf, MM, MF\}$
+
+Avec :
+\begin{itemize}
+    \item MN : mal-être nul (le patient n’est pas agité et n’attend pas depuis très longtemps)
+    \item Mf : mal-être faible (le patient est légèrement agité ou commence à s’impatienter)
+    \item MM : mal-être moyen (le patient est agité et/ou attend depuis un moment)
+    \item MF : mal-être fort (le patient est très agité et attend depuis longtemps)
+\end{itemize}
+
+\vspace{3mm}
+
+Les règles sont les suivantes :
+
+\vspace{3mm}
+
+{\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\parbox{4.8cm}{\vspace{0.2cm} \hspace{1.3cm} Niveau d'agitation \\ \\ Temps déjà attendu \vspace{0.2cm}} & \parbox{2cm}{\centering Faible} & \parbox{2cm}{\centering Moyen} & \parbox{2cm}{\centering Fort} \\
+
+\hline
+Bref & MN & Mf & MM \\
+\hline
+Moyen & Mf & MM & MF \\
+\hline
+Important & MM & MF & MF \\
+\hline
+\end{tabular}
+\par}
+
+\subsection*{Schéma d'inférence déductive de SIF-4}
+
+Ce système flou prend en paramètre d'entrée des variables fournies par l'utilisateur, donc des singletons nets que l'on doit fuzzifier. 
+
+Nous avons donc utilisé l'algorithme de Zalila Classification, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+
+
+\section{SIF-5 : Circonstances favorisantes}
+
+Ce système flou récupère la sortie floue précédente (mal-être) et l’âge pour déterminer le niveau d’éventuelles circonstances favorisantes.
+En effet, si le mal-être du patient est élevé, si le patient est bébé ou un sénior, alors on peut favoriser le patient (c’est-à-dire lui accorder un peu plus d’importance).
+
+Le référentiel des sorties possibles est : $X = \{FN, Ff, FM, FF\}$
+
+Avec :
+\begin{itemize}
+    \item FN : Favorisation Nulle (le patient n’a pas d’inconfort qui lui vaut d’être favorisé dans l’ordre de passage)
+    \item Ff : Favorisation Faible (le patient possède un faible inconfort qui lui vaut d’être favorisé dans l’ordre de passage)
+    \item FM : Favorisation Moyenne (le patient possède un inconfort moyen qui lui vaut d’être favorisé dans l’ordre de passage)
+    \item FF : Favorisation Élevée (le patient possède un inconfort élevé qui lui vaut d’être favorisé dans l’ordre de passage)
+\end{itemize}
+
+\vspace{5mm}
+
+{\centering
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\parbox{4.8cm}{\vspace{0.2cm} \hspace{1.2cm} Niveau de mal être \\ \\ Âge \vspace{0.2cm}} & \parbox{2cm}{\centering Nul \\ (MN)} & \parbox{2cm}{\centering Faible \\ (Mf)} & \parbox{2cm}{\centering Moyen \\ (MM)} & \parbox{2cm}{\centering Élevé \\ (MF)} \\
+\hline
+Nourrisson & Ff & FM & FM & FF \\
+\hline
+Enfant & FN & Ff & FM & FM \\
+\hline
+Adulte & FN & FN & Ff & FM \\
+\hline
+Sénior & Ff & FM & FM & FF \\
+\hline
+\end{tabular}
+\par }
+
+\subsection*{Schéma d'inférence déductive de SIF-5}
+
+Les valeurs de certains antécédents pouvant être floues, on a opté pour l'algorithme de Zalila Généralisé, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+Pour obtenir le degré de déclenchement des règles, on a décidé d'opérer la qualification de la valeur floue de l'antécédent A' normale, selon la classe A normale, par calcul du degré de :
+
+$\vee$-$\wedge$ possibilité $\Pi_{\wedge A'}(A) = h(A' \cap_{\wedge} A)$. 
+
+\vspace{5mm}
+
+Le seuil $h_{min}$ de normalisation est fixé à 0.25
+
+\section{SIF-6 : Disponibilité des services (pour le soin considéré)}
+
+Ce système flou détermine la disponibilité des services pour le soin considéré. Il prend en entrée le pourcentage d’occupation du service et le temps de prise en charge estimé par le médecin.
+
+Si le niveau d’occupation est faible, alors cela n’interfèrera pas sur le reste du système.
+Néanmoins, si le niveau d’occupation est élevé, alors on privilégiera plutôt les patients dont la prise en charge sera courte pour éviter de prolonger la surcharge des services.
+
+\vspace{3mm}
+
+Le référentiel des sorties possibles est : $X = \{PZ, Pp, PC, PI\}$
+
+Avec :
+\begin{itemize}
+    \item PZ : Aucun problème pour la prise en charge
+    \item Pp : Prise en charge possible
+    \item PC : Prise en charge Contraignante pour le personnel : prendre en charge le patient n’arrange pas le personnel à l’instant présent
+    \item PI : Prise en charge Impossible pour le moment, sauf cas extrême
+\end{itemize}
+
+\vspace{5mm}
+
+{\centering
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\parbox{5.9cm}{\vspace{0.2cm} \hspace{1.5cm} Occupation du service \\ \\ Temps de prise en charge \vspace{0.2cm}} & \parbox{2cm}{\centering Disponible} & \parbox{2cm}{\centering Modéré} & \parbox{2cm}{\centering Chargé} & \parbox{2cm}{\centering Surchargé} \\
+\hline
+Faible & PZ & PZ & Pp & PC \\
+\hline
+Moyen & PZ & Pp & PC & PC \\
+\hline
+Élevé & PZ & PC & PC & PI \\
+\hline
+\end{tabular}
+\par }
+
+\subsection*{Schéma d'inférence déductive de SIF-6}
+
+Ce système flou prend en paramètre d'entrée des variables fournies par l'utilisateur, donc des singletons nets que l'on doit fuzzifier. 
+
+Nous avons donc utilisé l'algorithme de Zalila Classification, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+
+
+\section{SIF-7 : Possibilité d’intervention}
+
+Ce système flou combine les sorties des systèmes à inférences floues 6 et 7 afin d’estimer la possibilité d’intervention.
+On confronte donc les circonstances favorisantes à la disponibilité des services pour estimer à quel point il est possible ou non (d’un point de vue complètement externe à la blessure en elle-même) que le patient passe rapidement.
+
+\vspace{3mm}
+
+Le référentiel des sorties possibles est : $X = \{IP, IM, IE, IF\}$
+
+Avec :
+\begin{itemize}
+    \item IF : Intervention Fortement Envisageable
+    \item IE : Intervention Envisageable
+    \item IM : Intervention Moyennement envisageable
+    \item IP : Intervention Peu envisageable
+\end{itemize}
+
+\vspace{5mm}
+
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\parbox{6.5cm}{\vspace{0.2cm} \hspace{1.7cm} Circonstances favorisantes \\ \\ Possibilité de prise en charge \vspace{0.2cm}} & \parbox{2.1cm}{\centering Favorisation Nulle \\ (FN)} & \parbox{2.1cm}{\centering Favorisation faible \\ (Ff)} & \parbox{2.1cm}{\centering Favorisation Moyenne \\ (FM)} & \parbox{2.1cm}{\centering Favorisation Élevée \\ (FF)} \\
+\hline
+Aucune contrainte (PZ) & IE & IF & IF & IF \\
+\hline
+Possible (Pp) & IM & IE & IE & IF \\
+\hline
+Contraignante (PC) & IP & IM & IM & IE \\
+\hline
+Impossible (PI) & IP & IP & IP & IP \\
+\hline
+\end{tabular}
+}
+
+\subsection*{Schéma d'inférence déductive de SIF-7}
+
+Les valeurs de certains antécédents pouvant être floues, on a opté pour l'algorithme de Zalila Généralisé, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+Pour obtenir le degré de déclenchement des règles, on a décidé d'opérer la qualification de la valeur floue de l'antécédent A' normale, selon la classe A normale, par calcul du degré de :
+
+$\vee$-$\wedge$ possibilité $\Pi_{\wedge A'}(A) = h(A' \cap_{\wedge} A)$. 
+
+\vspace{5mm}
+
+Le seuil $h_{min}$ de normalisation est fixé à 0.25
+
+\section{SIF-8 : Impératif du patient}
+
+Ce système flou prend en entrée la contrainte de temps du patient et l’importance qu’a attribuée le médecin à cette contrainte.
+
+Si l’importance de la contrainte est estimée comme nulle d’après le médecin alors elle n’est pas prise en compte.
+Si elle est estimée comme légitime, alors elle peut permettre d’augmenter légèrement le degré de priorité final.
+
+Ce système ne joue néanmoins que faiblement dans le résultat final.
+
+\vspace{3mm}
+
+Le référentiel des sorties est : $X = \{IZ, IMi, IMo, IMa\}$
+
+Avec :
+\begin{itemize}
+    \item IMa : Impératif Majeur
+    \item IMo : Impératif Moyen
+    \item IMi : Impératif Mineur
+    \item IZ : Impératif Nul
+\end{itemize}
+
+\vspace{5mm}
+
+Règles : 
+
+\vspace{3mm}
+{\centering
+\begin{tabular}{|l|c|c|c|}
+\hline
+\parbox{6.3cm}{\vspace{0.2cm} \hspace{2.5cm} Contrainte de temps \\ \\ Importance de la contrainte \vspace{0.2cm}} & \parbox{2.5cm}{\centering Faible} & \parbox{2.5cm}{\centering Modérée} & \parbox{2.5cm}{\centering Élevée} \\
+\hline
+Insignifiante & IZ & IZ & IZ \\
+\hline
+Moyenne & IZ & IMi & IMo \\
+\hline
+Importante & IMi & IMo & IMa \\
+\hline
+Primordiale & IMi & IMa & IMa \\
+\hline
+\end{tabular}
+\par}
+
+\vspace{7mm}
+
+\textbf{Disclaimer} : Ce SIF a fait débat entre nous, ainsi que lors de la soutenance. Il est vrai que le fait d’être pressé n’est pas vraiment un critère valable aux urgences. Néanmoins, la sortie de ce système passera toujours après la gravité ou la disponibilité des services par exemple.
+Elle permettra de faire la différence entre deux patients aux conditions similaires mais dont l’un aurait du temps devant lui et l’autre un temps limité (temps limité qui est pris en compte uniquement si le docteur estime la contrainte comme légitime).
+
+\subsection*{Schéma d'inférence déductive de SIF-8}
+
+Ce système flou prend en paramètre d'entrée des variables fournies par l'utilisateur, donc des singletons nets que l'on doit fuzzifier. 
+
+Nous avons donc utilisé l'algorithme de Zalila Classification, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+
+
+\section{SIF-9 : Circonstances personnelles}
+
+Ce système flou prend en entrée l’impératif (sortie du SIF-8) et l’importance du patient estimée par le médecin au triage afin d’évaluer les contraintes du patient liées à sa situation personnelle.
+
+Ce système peut permettre de départager un patient au chômage d'un patient possèdant un emploi à responsabilités par exemple, ou encore un patient célibataire d'un patient qui possède des enfants.
+
+Le référentiel des sorties possibles est : $X = \{CN, Cm, CM, CI\}$
+
+Avec :
+\begin{itemize}
+    \item CN : Contrainte Nulle (le patient peut attendre)
+    \item Cm : Contrainte Mineure (le patient peut attendre un peu)
+    \item CM : Contrainte Moyenne (le patient ne doit pas perdre trop de temps à attendre si possible)
+    \item CI : Contrainte Importante (le patient doit passer vite si possible)
+\end{itemize}
+
+\vspace{5mm}
+
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\parbox{4.3cm}{\vspace{0.2cm} \hspace{2.5cm} Impératif \\ \\ Importance du patient \vspace{0.2cm}} & \parbox{3cm}{\centering Nul (IZ)} & \parbox{3cm}{\centering Mineur (IMi)} & \parbox{3cm}{\centering Moyen (IMo)} & \parbox{3cm}{\centering Important (IMa)} \\
+
+\hline
+Faible (iMN) & CN & CN & Cm & CI \\
+\hline
+Moyenne (iMM) & CN & Cm & CM & CI \\
+\hline
+Élevé (iME) & Cm & CM & CM & CI \\
+\hline
+Très élevée (iMTE) & CM & CI & CI & CI \\
+\hline
+\end{tabular}
+
+\subsection*{Schéma d'inférence déductive de SIF-9}
+
+Les valeurs de certains antécédents pouvant être floues, on a opté pour l'algorithme de Zalila Généralisé, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+Pour obtenir le degré de déclenchement des règles, on a décidé d'opérer la qualification de la valeur floue de l'antécédent A' normale, selon la classe A normale, par calcul du degré de :
+
+$\vee$-$\wedge$ possibilité $\Pi_{\wedge A'}(A) = h(A' \cap_{\wedge} A)$. 
+
+\vspace{5mm}
+
+Le seuil $h_{min}$ de normalisation est fixé à 0.25
+
+\section{SIF-10 : Contexte}
+
+Ce système flou combine les sorties floues des systèmes 7 et 9 afin de déterminer le contexte externe à la blessure, en privilégiant principalement l’entrée floue provenant du SIF-7.
+
+\vspace{3mm}
+
+Le référentiel des sorties possibles est : $X = \{CD, CpP, CP, CTP\}$
+
+Avec :
+\begin{itemize}
+    \item CTP : Contexte très propice à un passage rapide (ex : le patient est pressé, agité et les services sont peu chargés)
+    \item CP : Contexte propice à un passage rapide
+    \item CpP : Contexte peu propice à un passage rapide
+    \item CD : Contexte défavorable à un passage rapide
+\end{itemize}
+
+\vspace{5mm}
+
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\parbox{5cm}{\vspace{0.2cm} \hspace{0.6cm} Possibilité d'intervention \\ \\ Circonstances personnelles \vspace{0.2cm}} & \parbox{2.7cm}{\centering \vspace{0.1cm} Intervention Peu\\ envisageable (IP) \vspace{0.1cm}} & \parbox{2.7cm}{\centering \vspace{0.1cm} Intervention Moyennement envisageable (IM) \vspace{0.1cm}} & \parbox{2.7cm}{\centering \vspace{0.1cm} Intervention Envisageable (IE) \vspace{0.1cm}} & \parbox{2.7cm}{\centering \vspace{0.1cm} Intervention Fortement envisageable (IF) \vspace{0.1cm}} \\
+
+\hline
+Contrainte Nulle (CN) & CD & CD & CpP & CP \\
+\hline
+Contrainte Mineure (Cm) & CD & CpP & CP & CTP \\
+\hline
+Contrainte Moyenne (CM) & CpP & CpP & CP & CTP \\
+\hline
+Contrainte Importante (CI) & CpP & CP & CTP & CTP \\
+\hline
+\end{tabular}
+}
+
+\subsection*{Schéma d'inférence déductive de SIF-10}
+
+Les valeurs de certains antécédents pouvant être floues, on a opté pour l'algorithme de Zalila Généralisé, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+Pour obtenir le degré de déclenchement des règles, on a décidé d'opérer la qualification de la valeur floue de l'antécédent A' normale, selon la classe A normale, par calcul du degré de :
+
+$\vee$-$\wedge$ possibilité $\Pi_{\wedge A'}(A) = h(A' \cap_{\wedge} A)$. 
+
+\vspace{5mm}
+
+Le seuil $h_{min}$ de normalisation est fixé à 0.25
+
+\section{SIF-11 : Scoring}
+
+Enfin, le dernier système flou combine les sorties floues issues du SIF-3, relatif à la blessure du patient, et celle du SIF-10, relatif au contexte externe.
+
+À la différence des autres systèmes flous qui sont tous des classifieurs, SIF-11 est un système de régression floue: chaque conclusion de règle est une valeur numérique.
+
+\vspace{3mm}
+
+Le référentiel des sorties de ce dernier système est : $X = \{PN, Pf, PM, PF, PTF, PE\}$
+
+Avec :
+\begin{itemize}
+    \item PE : Priorité Extrême, qui est associée à la valeur 100
+    \item PTF : Priorité Très Forte, qui est associée à la valeur 80
+    \item PF : Priorité Forte, qui est associée à la valeur 60
+    \item PM : Priorité Moyenne, qui est associée à la valeur 40
+    \item Pf : Priorité Faible, qui est associée à la valeur 20
+    \item PN : Priorité Nulle, qui est associée à la valeur 0
+\end{itemize}
+
+\vspace{5mm}
+
+Les règles sont les suivantes :
+
+\vspace{3mm}
+
+\resizebox{\textwidth}{!}{
+\begin{tabular}{|l|c|c|c|c|c|c|c|}
+\hline
+\parbox{5cm}{\vspace{0.2cm} \hspace{1cm} Ampleur de la blessure \\ \\ Contexte \vspace{0.2cm}} & \parbox{1.5cm}{\centering Nulle (AN)} & \parbox{1.5cm}{\centering Très Faible (ATf)} & \parbox{1.5cm}{\centering Faible (Af)} & \parbox{1.5cm}{\centering Moyenne (AM)} & \parbox{1.5cm}{\centering Forte (AF)} & \parbox{1.5cm}{\centering Très Forte (ATF)} & \parbox{1.5cm}{\centering Extrême (AE)} \\
+
+\hline
+Très propice (CTP) & Pf & PM & PF & PTF & PTF & PE & PE \\
+\hline
+Propice (CP) & Pf & Pf & PM & PF & PF & PTF & PE \\
+\hline
+Peu propice (CpP) & PN & Pf & Pf & PM & PF & PF & PTF \\
+\hline
+Défavorable (CD) & PN & PN & Pf & Pf & PM & PF & PF \\
+\hline
+\end{tabular}
+}
+
+\subsection*{Schéma d'inférence déductive de SIF-11}
+
+Les valeurs de certains antécédents pouvant être floues, on a opté pour l'algorithme de Zalila Généralisé, avec : ET $\equiv\wedge$ et $\rightarrow$ $\equiv$ $\wedge$ (pseudo-implication).
+Pour obtenir le degré de déclenchement des règles, on a décidé d'opérer la qualification de la valeur floue de l'antécédent A' normale, selon la classe A normale, par calcul du degré de :
+
+$\vee$-$\wedge$ possibilité $\Pi_{\wedge A'}(A) = h(A' \cap_{\wedge} A)$. 
+
+\vspace{5mm}
+
+Le seuil $h_{min}$ de normalisation est fixé à 0.25
+
+\subsection*{Défuzzification du résultat final}
+
+Pour obtenir le résultat final on a opté, comme méthode de défuzzification, pour la méthode paramétrée ZZ-$\gamma$, avec $\gamma$ = 2 afin de légèrement plus se rapprocher des valeurs modales que lorsque $\gamma = 1$ (méthode barycentrique).
+
+La formule utilisé est ainsi la suivante : 
+
+\vspace{5mm}
+\begin{center} 
+
+$ u_i = \frac{\sum_{k=1}^{n} \left(\mu_{U_i}(u_k)^2 \cdot u_k\right)}{\sum_{k=1}^{n} \mu_{U_i}(u_k)^2} $
+
+
+\end{center}
+
+\newpage
+\thispagestyle{empty}
+\mbox{}
+\newpage
+
+\chapter{Exemples d'application}
+
+\section{Cas clinique n°1}
+Maël, 9 ans s’est présenté aux services d’urgences il y a 47 minutes suite à une chute en skate qui s'est déroulée il y a deux heures et qui a entraîné une fracture au bras droit et une éraflure sur la région latérale de son abdomen. C’était la première fois que le patient se cassait le bras.
+
+L’enfant pleure depuis son arrivée, ce qui a conduit le médecin à estimer le niveau d’agitation à 6/10. Quand le médecin le lui a demandé, l’enfant a d’ailleurs décrit un niveau de douleur de 6/10 avant d’expliquer qu’il devait se rendre en cours dans une heure : mais compte tenu des circonstances, le médecin a estimé qu’il serait irresponsable de se rendre en cours dans son état.
+
+Le médecin a également dû estimer le temps de prise en charge à 1h30 avec une urgence d’action de 4/10. L’importance de la blessure était quant à elle estimée à 5/10 tandis que les services sont occupés à 40\%.
+
+Enfin, puisqu’il s’agissait d’un enfant, il n’y avait aucune circonstance liée à sa vie de famille ou son métier qui lui donnait de l’importance. L’importance du patient a donc été estimée à 0.
+
+\begin{itemize}
+    \item Inconscience : Non (0)
+    \item Catégories touchées : peau, muscles et os
+    \item Nombres de parties touchées : 2
+    \item Niveau de douleur : 6
+    \item Durée de la douleur : 120 minutes
+    \item Niveau d'agitation : 6
+    \item Temps attendu : 47 minutes
+    \item Âge : 9 ans
+    \item Temps de prise en charge estimé : 90 minutes
+    \item Occupation du service : 40\%
+    \item Contrainte : 1 heure (Importance : 0)
+    \item Importance du patient : 0
+    \item Importance de la blessure d'après le médecin : 5
+    \item Urgence d'action : 4
+    \item Antécédents médicaux : Aucun
+\end{itemize}
+
+\vspace{5mm}
+
+Le résultat est alors d'environ \textbf{33.85}. 
+
+En baissant l’occupation à 20\%, ce score monte à environ \textbf{53.41}, ce qui montre l’importance de cette variable qui constitue une véritable barrière physique.
+
+\newpage
+\section{Cas clinique n°2}
+5 minutes plus tard, Gaïa, une petite fille de 4 ans accompagnée de ses parents est arrivée aux urgences. Alors que la petite fille s'agite et pleure – son niveau d’agitation sera plus tard estimé à 6 – ses parents expliquent que leur fille a avalé de l’eau de javel il y a environ 20 minutes, et que c’était la première fois qu’un évènement de la sorte apparaissait.
+
+Le médecin se rend tout de suite compte de la gravité de la situation et estime l’urgence d’action ainsi que l’importance de la blessure à 8 : même s’il est difficile d’estimer combien d’organes ont été touchés, au moins 3 organes du système digestif sont touchés.
+
+Quand il lui a présenté l’échelle visuelle analogique, l’enfant avait placé le curseur sur 7.
+
+L’occupation est toujours de 40\% tandis que le temps de prise en charge est estimé à 45 minutes. Pour les mêmes raisons que le patient précédent, son importance a été estimée à 0. Les parents comme l’enfant n’ont d’ailleurs aucune contrainte de temps devant eux.
+
+\begin{itemize}
+    \item Inconscience : Non (0)
+    \item Catégories touchées : non-vitaux/système digestif
+    \item Nombres de parties touchées : 3+
+    \item Niveau de douleur : 7
+    \item Durée de la douleur : 20 minutes
+    \item Niveau d'agitation : 6
+    \item Temps attendu : 42 minutes
+    \item Âge : 4 ans
+    \item Temps de prise en charge estimé : 45 minutes
+    \item Occupation du service : 40\%
+    \item Contrainte : Aucune (Importance : 0)
+    \item Importance du patient : 0
+    \item Importance de la blessure d'après le médecin : 8
+    \item Urgence d'action : 8
+    \item Antécédents médicaux : Aucun
+\end{itemize}
+
+\vspace{5mm}
+
+Le résultat est alors de \textbf{80}. 
+
+\newpage
+\section{Cas clinique n°3}
+12 minutes après, Angélique Angarni-Filopon Miss France 2025 âgée de 34 ans s’est présentée aux urgences après être tombée du catwalk lors d’un défilé, il y a cela 45 minutes.
+
+Cela a entraîné l’apparition d’ecchymoses sur la jambe droite. Le niveau de douleur décrit par la miss récemment élue tout comme le niveau d’agitation qu’estime le médecin est de 2.
+
+Cette fois l’importance du patient est de 7 (en raison de ses fonctions) : elle doit par ailleurs se rendre, si possible, au shooting des photos officielles d’ici 3 heures – le personnel au triage attribue à cette contrainte de temps une importance de 5. Néanmoins, l’importance de la blessure est de 2/10 tandis que l’urgence d’action estimée par le médecin est de 1/10.
+
+Pour un cas léger comme celui-ci, il était par ailleurs inutile de prendre en compte d’éventuels antécédents et l’occupation du service était toujours à 40\%. Enfin, le temps de prise en charge estimé était de 90 minutes.
+
+\begin{itemize}
+    \item Inconscience : Non (0)
+    \item Catégories touchées : peau, muscles et os
+    \item Nombres de parties touchées : 1
+    \item Niveau de douleur : 2
+    \item Durée de la douleur : 45 minutes
+    \item Niveau d'agitation : 2
+    \item Temps attendu : 30 minutes
+    \item Âge : 34 ans
+    \item Temps de prise en charge estimé : 30 minutes
+    \item Occupation du service : 40\%
+    \item Contrainte : 3 heures (Importance : 5)
+    \item Importance du patient : 7
+    \item Importance de la blessure d'après le médecin : 2
+    \item Urgence d'action : 1
+    \item Antécédents médicaux : Aucun
+\end{itemize}
+
+\vspace{5mm}
+
+Le résultat est alors de \textbf{20}.
+
+\vspace{5mm}
+
+Ce cas illustre bien que l'importance du patient passe largement après les variables en lien avec la blessure.
+
+\newpage
+
+\section{Cas clinique n°4}
+20 minutes plus tard, un homme de 28 ans est arrivé inconscient aux urgences après une chute de vélo survenue sur une route de campagne. Alors qu’il roulait rapidement et sans casque, il a heurté un nid-de-poule, perdu l’équilibre et été projeté violemment au sol. À son arrivée, il présente une coupure au front, semble souffrir d'une possible fracture au bras gauche et d’un hématome à la jambe droite.
+
+Le patient est inconscient mais stable, sans agitation ni spasmes. Le médecin évalue l'importance des blessures à 6/10, l’urgence d’intervention à 5/10, et le temps de prise en charge est estimé à 240 minutes. L’identité du patient n’étant pas déterminée, son importance est évaluée à 0.
+
+Le médecin évalue l’importance de ses blessures à 6/10, l’urgence d’action à 5/10 et le temps de prise en charge à 4 heures. Par ailleurs, l'occupation du service est à 20\%.
+
+L’identité du patient n’étant pas encore déterminée, son importance est alors estimée à 0 par le médecin.
+
+Son niveau d’agitation est aussi estimé à 0 car étant inconscient, il ne présente pas de signes d'agitations. Bien sûr, son état d’absence est inquiétant, mais a été pris en compte dans l’importance de la blessure du patient.
+
+La présence d’antécédents médicaux ne peut pas être déterminée, mais dans le cas des blessures du patient cela importe peu : le médecin indique donc non.
+
+\begin{itemize}
+    \item Inconscience : Oui
+    \item Catégories touchées : Non Applicable
+    \item Nombres de parties touchées : Non Applicable
+    \item Niveau de douleur : Non Applicable
+    \item Durée de la douleur : Non Applicable
+    \item Niveau d'agitation : 0
+    \item Temps attendu : 10 min
+    \item Âge : 28 ans
+    \item Temps de prise en charge estimé : 240 minutes
+    \item Occupation du service : 20\%
+    \item Contrainte : Aucune
+    \item Importance du patient : 0
+    \item Importance de la blessure d'après le médecin : 6
+    \item Urgence d'action : 5
+    \item Antécédents médicaux : Non
+\end{itemize}
+
+\vspace{5mm}
+
+Le résultat est alors d'environ \textbf{53.41}. 
+
+\newpage
+
+\section{Cas clinique n°5}
+
+Environ dix minutes plus tard, l'ambulance amène aux urgences Nicolas, un homme de 42 ans, sur un brancard. Celui-ci a subi un accident de voiture. Il ne portait pas sa ceinture de sécurité et, lorsque sa voiture a percuté une autre, le choc l’a projeté en avant. Son thorax a percuté extrêmement fort le tableau de bord (poumons et cœur touchés), et sa tête a également été projetée en avant, provoquant un gros choc contre le volant du véhicule (important potentiel de traumatisme crânien).
+
+L'homme souffre énormément et a du mal à parler. On évalue son niveau de douleur à 10/10 et son niveau d'agitation à 9. Les ambulanciers l'ont amené le plus vite possible après l'accident, ce qui leur a pris environ 25 minutes.
+
+Le médecin a attribué au patient un niveau d'importance de sa blessure et d'urgence d'action de 10/10 et estime la durée de prise en charge nécessaire à 120 minutes, tandis que l'occupation du service est à 20 %.
+
+L'homme n'a pas indiqué de famille proche à prévenir immédiatement de l'accident, et rien ne laisse penser qu'il occupe un poste important : son importance a donc été fixée à 0.
+Le médecin a néanmoins réussi à déterminer qu'un accident de ce type lui arrivait pour la première fois. Il n'y a donc pas d'antécédents médicaux.
+
+\begin{itemize}
+    \item Inconscience : Non
+    \item Catégories touchées : Vitaux
+    \item Nombres de parties touchées : 3
+    \item Niveau de douleur : 10
+    \item Durée de la douleur : 25
+    \item Niveau d'agitation : 9
+    \item Temps attendu : 0 min
+    \item Âge : 42 ans
+    \item Temps de prise en charge estimé : 120 minutes
+    \item Occupation du service : 20\%
+    \item Contrainte : Aucune
+    \item Importance du patient : 0
+    \item Importance de la blessure d'après le médecin : 10
+    \item Urgence d'action : 10
+    \item Antécédents médicaux : Non
+\end{itemize}
+
+Le résultat est alors d'environ \textbf{92.27}. 
+
+\vfill
+
+\section{Résultats}
+
+En comparant ces différents scores de priorités, on déduit le classement suivant : Nicolas (cas n°5) passera en premier, suivi de Gaïa (cas n°2), puis l'homme inconscient (le cas n°4), puis Maël (le cas n°1) et enfin Angélique (le cas n°3).
+
+C'est le classement qu'on attendait, le système a donc renvoyé des résultats cohérents.
+
+\newpage
+\thispagestyle{empty}
+\mbox{}
+\newpage
+
+\chapter{Limites et perspectives d'améliorations}
+
+Les cas très distincts, comme ceux présentés, fonctionnent bien, mais certains cas non présentés ici, ayant des similarités, ont conduit à des degrés de priorité identiques malgré leurs différences. Cela met en évidence un problème de robustesse et une structure perfectible.
+
+\vspace{3mm}
+
+Il aurait probablement été très intéressant d’interroger le personnel d’un service d’urgence pour améliorer le modèle. En effet, le principe initial était de retrouver les règles de décision utilisées par ces experts.
+
+\vspace{3mm}
+
+Nous aurions peut-être pu inclure des paramètres comme les signes vitaux, par exemple :  
+\begin{itemize}
+    \item Fréquence cardiaque (tachycardie, bradycardie),
+    \item Tension artérielle (hypotension, hypertension),
+    \item Fréquence respiratoire.
+\end{itemize}
+
+\vspace{3mm}
+
+Cependant, nous avons souhaité que le temps consacré à entrer les variables lors du triage soit minimal et ne nécessite pas d’examens préalables.  
+
+\vspace{3mm}
+
+Des éléments comme la présence de saignements importants, une détresse respiratoire ou encore le fait d’être enceinte auraient également pu être pris en compte. Néanmoins, ces variables étaient implicitement comprises dans la variable \textit{« Importance de la blessure »}, estimée par le médecin. Cette variable intègre de nombreux facteurs et pourrait, à elle seule, constituer un projet pour modéliser les mécanismes décisionnels inconscients dans ce type de prise de décision.  
+
+\vspace{3mm}
+
+En raison des contraintes de temps pour réaliser le projet, nous avons dû faire des choix de conception visant à simplifier l’architecture, comme celui-ci. 
+
+\vspace{3mm}
+
+Une autre limite concerne les patients inconscients : bien que ces cas aient été pris en compte, le nombre de variables disponibles pour leur évaluation est drastiquement réduit (par exemple, le niveau d’agitation est nul, et certaines questions ne peuvent pas être posées). Cela a parfois conduit à des résultats en deçà de nos attentes. 
+
+\vspace{3mm}
+
+Pour ces patients inconscients, un système alternatif, totalement distinct, pourrait être envisagé. Celui-ci intégrerait quelques examens préalables pour vérifier les signes vitaux et garantir que le patient puisse attendre sans risques.  
+
+\vspace{3mm}
+
+Par ailleurs, de nombreuses variables ont été considérées comme nettes (urgence d'action, importance du patient, importance de la blessure, etc.), alors qu'elles auraient pu être floues, car suggestives ou estimées. On demande également des données très précises au patient (depuis combien de temps il a mal à la minute près, le nombre d'organes touchés, ...) qui auraient également pu être floues. Quant au seuil de normalisation, il était très bas, ce qui pouvait également fausser certains résultats.
+
+\vspace{3mm}
+
+Enfin, il aurait été pertinent de soumettre nos cas à un professionnel de santé afin qu’il évalue les décisions proposées par le système et attribue lui-même un score à chaque cas. Cela aurait permis de comparer les résultats et d’ajuster le système en cas de disparités.
+
+\vspace{3mm}
+
+De manière plus générale, une phase de test approfondie et de validation aurait été idéale. Ces étapes seraient indispensables si ce système venait à être utilisé dans un contexte réel, compte tenu du caractère critique du domaine de la santé.
+
+
+\chapter*{Conclusion} \NoBgThispage
+\addcontentsline{toc}{chapter}{Conclusion}
+
+
+Ce projet a été extrêmement enrichissant pour nous. Il nous a permis de concevoir et de tester notre propre système flou, mettant en pratique les notions acquises dans l’UV SY10 tout en explorant nos propres limites humaines dans la conceptualisation d’un système décisionnel complexe critique (à 21 dimensions). Certains choix ont eu un impact plus (ou moins) important que prévu, nous obligeant à réviser à de nombreuses reprises nos tableaux de règles pour garantir des résultats cohérents.
+
+Malgré les limites d’exactitude médicale évoquées précédemment, les résultats du système reflètent fidèlement notre vision des urgences : l’ordre des patients obtenu à partir de nos cas cliniques correspond globalement à celui que nous anticipions en élaborant ces cas.
+
+
+Ainsi, un tel système, reposant sur une logique continue, permet de modéliser la prise de décision humaine et constitue donc une solution légitime pour la gestion des services surchargés que connaissent les hôpitaux.
+
+Néanmoins, pour fonctionner ensuite sur des millions de cas, l'induction humaine n'est pas viable : d'où la nécessité d'une induction automatique robuste, c'est-à-dire en utilisant une IA telle que XTRACTIS.
+
+\newpage
+\thispagestyle{empty}
+\mbox{}
+\newpage
+
+\begin{thebibliography}{9}        
+        \bibitem{Cours}
+        \textbf{[Zalila 1993-2024]} Z. Zalila, Mathématiques du Flou : Concepts et Applications. Ouvrage de cours de l'unité de valeur SY10, v32.6, décembre 2024, Alliance Sorbonne Université | Université de Technologie de Compiègne, Compiègne, France, 246 p.
+        \vspace{5mm}
+    
+        \bibitem{intro}
+         \textbf{[CISS des Laurentides]} \textit{Niveau de priorité: CISS des Laurentides}
+         \\ \url{https://www.santelaurentides.gouv.qc.ca/soins-et-services/salles-durgence/niveau-de-priorite/}
+        \par
+        \vspace{5mm}
+         
+        \bibitem{enferhopitaux}
+         \textbf{[Bernard MARC, 2006]} \textit{De l'Enfer au Paradis, les hôpitaux de l'arrière en 1916}, 
+         \\ 
+         \url{https://www.cheminsdememoire.gouv.fr/fr/de-lenfer-au-paradis-les-hopitaux-de-larriere-en-1916}
+         \vspace{5mm}
+
+        \bibitem{oms}
+         \textbf{[OMS, 28 juin 2021]} \textit{L’OMS publie le premier rapport mondial sur l’intelligence artificielle (IA) appliquée à la santé et six principes directeurs relatifs à sa conception et à son utilisation}, 
+         \\ 
+         \url{https://www.who.int/fr/news/item/28-06-2021-who-issues-first-global-report-on-ai-in-health-and-six-guiding-principles-for-its-design-and-use}
+         \vspace{5mm}
+
+         \bibitem{atlas}
+         \textbf{[Vigué-Martín, 2004]} \textit{ATLAS D’ANATOMIE HUMAINE},
+         \\ \url{https://ia800709.us.archive.org/29/items/AtlasDAnatomieHumaine/Atlas%20D%27Anatomie%20Humaine.pdf}
+         \vspace{5mm}
+
+    
+         
+    \end{thebibliography}
+
+\end{document}

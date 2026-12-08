@@ -1,0 +1,57 @@
+[System]
+Name='SIFPossibiliteIntervention'
+Type='sugeno'
+Version=2.0
+NumInputs=2
+NumOutputs=1
+NumRules=16
+AndMethod='prod'
+OrMethod='probor'
+ImpMethod='prod'
+AggMethod='sum'
+DefuzzMethod='wtaver'
+
+[Input1]
+Name='CircFav'
+Range=[0 1]
+NumMFs=4
+MF1='FN':'trapmf',[-0.3 -0.03333 0.03333 0.3]
+MF2='Ff':'trapmf',[0.03333 0.3 0.3667 0.6333]
+MF3='FM':'trapmf',[0.3667 0.6333 0.7 0.9667]
+MF4='FF':'trapmf',[0.7 0.9667 1.033 1.3]
+
+[Input2]
+Name='Disponibilite'
+Range=[0 1]
+NumMFs=4
+MF1='PZ':'trapmf',[-0.3 -0.03333 0.03333 0.3]
+MF2='Pp':'trapmf',[0.03333 0.3 0.3667 0.6333]
+MF3='PC':'trapmf',[0.3667 0.6333 0.7 0.9667]
+MF4='PI':'trapmf',[0.7 0.9667 1.033 1.3]
+
+[Output1]
+Name='PossibInter'
+Range=[0 1]
+NumMFs=4
+MF1='IP':'constant',[0]
+MF2='IM':'constant',[0.333333333333333]
+MF3='IE':'constant',[0.666666666666667]
+MF4='IF':'constant',[1]
+
+[Rules]
+1 1, 3 (1) : 1
+2 1, 4 (1) : 1
+3 1, 4 (1) : 1
+4 1, 4 (1) : 1
+1 2, 2 (1) : 1
+2 2, 3 (1) : 1
+3 2, 3 (1) : 1
+4 2, 4 (1) : 1
+1 3, 1 (1) : 1
+2 3, 2 (1) : 1
+3 3, 2 (1) : 1
+4 3, 2 (1) : 1
+1 4, 1 (1) : 1
+2 4, 1 (1) : 1
+3 4, 1 (1) : 1
+4 4, 1 (1) : 1

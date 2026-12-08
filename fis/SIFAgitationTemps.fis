@@ -1,0 +1,48 @@
+[System]
+Name='SIFAgitationTemps'
+Type='sugeno'
+Version=2.0
+NumInputs=2
+NumOutputs=1
+NumRules=9
+AndMethod='prod'
+OrMethod='probor'
+ImpMethod='prod'
+AggMethod='sum'
+DefuzzMethod='wtaver'
+
+[Input1]
+Name='Agitation'
+Range=[0 10]
+NumMFs=3
+MF1='faible':'trapmf',[0 0 1 3]
+MF2='moyenne':'trapmf',[1 3.5 5 7]
+MF3='Forte':'trapmf',[5 8 10 10]
+
+[Input2]
+Name='TempsAttente'
+Range=[0 300]
+NumMFs=3
+MF1='Bref':'trapmf',[0 0 30 90]
+MF2='Moyen':'trapmf',[30 120 120 210]
+MF3='Important':'trapmf',[120 210 300 300]
+
+[Output1]
+Name='output1'
+Range=[0 1]
+NumMFs=4
+MF1='MN':'constant',[0]
+MF2='Mf':'constant',[0.333333333333333]
+MF3='MM':'constant',[0.666666666666667]
+MF4='MF':'constant',[1]
+
+[Rules]
+1 1, 1 (1) : 1
+1 2, 2 (1) : 1
+1 3, 3 (1) : 1
+2 1, 2 (1) : 1
+2 2, 3 (1) : 1
+2 3, 4 (1) : 1
+3 1, 3 (1) : 1
+3 2, 4 (1) : 1
+3 3, 4 (1) : 1

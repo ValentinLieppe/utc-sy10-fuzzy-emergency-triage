@@ -1,0 +1,77 @@
+[System]
+Name='SIFAmpleurNON'
+Type='sugeno'
+Version=2.0
+NumInputs=2
+NumOutputs=1
+NumRules=30
+AndMethod='prod'
+OrMethod='probor'
+ImpMethod='prod'
+AggMethod='sum'
+DefuzzMethod='wtaver'
+
+[Input1]
+Name='ExperMed'
+Range=[0 1]
+NumMFs=5
+MF1='EZ':'trapmf',[-0.225 -0.025 0.025 0.225]
+MF2='Ef':'trapmf',[0.025 0.225 0.275 0.475]
+MF3='EN':'trapmf',[0.275 0.475 0.525 0.725]
+MF4='EP':'trapmf',[0.525 0.725 0.775 0.975]
+MF5='EA':'trapmf',[0.775 0.975 1.025 1.225]
+
+[Input2]
+Name='GraviteRessentie'
+Range=[0 1]
+NumMFs=6
+MF1='GN':'trapmf',[-0.18 -0.02 0.02 0.18]
+MF2='GTf':'trapmf',[0.02 0.18 0.22 0.38]
+MF3='Gf':'trapmf',[0.22 0.38 0.42 0.58]
+MF4='GM':'trapmf',[0.42 0.58 0.62 0.78]
+MF5='GF':'trapmf',[0.62 0.78 0.82 0.98]
+MF6='GTF':'trapmf',[0.82 0.98 1.02 1.18]
+
+[Output1]
+Name='Ampleur'
+Range=[0 1]
+NumMFs=7
+MF1='AN':'constant',[0]
+MF2='ATf':'constant',[0.2]
+MF3='Af':'constant',[0.4]
+MF4='AM':'constant',[0.6]
+MF5='AF':'constant',[0.8]
+MF6='ATF':'constant',[1]
+MF7='AE':'constant',[1]
+
+[Rules]
+1 1, 1 (1) : 1
+1 2, 1 (1) : 1
+1 3, 2 (1) : 1
+1 4, 3 (1) : 1
+1 5, 3 (1) : 1
+1 6, 4 (1) : 1
+2 1, 1 (1) : 1
+2 2, 2 (1) : 1
+2 3, 3 (1) : 1
+2 4, 3 (1) : 1
+2 5, 4 (1) : 1
+2 6, 5 (1) : 1
+3 1, 2 (1) : 1
+3 2, 3 (1) : 1
+3 3, 4 (1) : 1
+3 4, 4 (1) : 1
+3 5, 5 (1) : 1
+3 6, 6 (1) : 1
+4 1, 3 (1) : 1
+4 2, 4 (1) : 1
+4 3, 5 (1) : 1
+4 4, 5 (1) : 1
+4 5, 6 (1) : 1
+4 6, 7 (1) : 1
+5 1, 4 (1) : 1
+5 2, 5 (1) : 1
+5 3, 6 (1) : 1
+5 4, 6 (1) : 1
+5 5, 7 (1) : 1
+5 6, 7 (1) : 1
